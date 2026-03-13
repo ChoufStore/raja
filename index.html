@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>raja</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 50px;
+            margin: 0;
+        }
+        h1 { font-size: 3em; margin-bottom: 20px; }
+        .products { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 20px; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        }
+        .product { 
+            background: white; 
+            color: #333; 
+            padding: 20px; 
+            border-radius: 10px; 
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🇲🇦 Welcome to raja</h1>
+    <div class="products" id="products">Loading...</div>
+
+    <script>
+        fetch('https://firestore.googleapis.com/v1/projects/choufstore-1a66b/databases/(default)/documents/stores/raja/products')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('products');
+                if (data.documents && data.documents.length > 0) {
+                    let html = '';
+                    data.documents.forEach(doc => {
+                        const fields = doc.fields || {};
+                        html += `
+                            <div class="product">
+                                <h3>${fields.name?.stringValue || 'Product'}</h3>
+                                <p>${fields.price?.integerValue || '0'} MAD</p>
+                                <button class="btn" onclick="alert('Added to cart!')">Add to Cart</button>
+                            </div>
+                        `;
+                    });
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<p>No products yet</p>';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('products').innerHTML = '<p>Error loading products</p>';
+            });
+    </script>
+</body>
+</html>
